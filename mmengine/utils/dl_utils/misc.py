@@ -1,10 +1,12 @@
 # Copyright (c) OpenMMLab. All rights reserved.
+import importlib.util
 import pkgutil
+from platform import python_version_tuple
 from typing import Optional, Tuple, Union
 
 import numpy as np
 import torch
-import torch.nn as nn
+from torch import nn
 
 from ..misc import is_tuple_of
 from .parrots_wrapper import _BatchNorm, _InstanceNorm
@@ -102,9 +104,15 @@ def mmcv_full_available() -> bool:
     Returns:
         bool: True if mmcv-full is installed else False.
     """
+    major, minor, _patch = map(int, python_version_tuple())
     try:
-        import mmcv  # noqa: F401
+        if (major, minor) < (3, 12):
+            import mmcv  # noqa: F401
+
+            ext_loader = pkgutil.find_loader("mmcv._ext")
+        else:
+            ext_loader = importlib.util.find_spec("mmcv._ext")
     except ImportError:
         return False
-    ext_loader = pkgutil.find_loader('mmcv._ext')
-    return ext_loader is not None
+    else:
+        return ext_loader is not None

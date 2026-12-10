@@ -1,0 +1,24 @@
+[project]
+name = "mmengine"
+dynamic = ["version", "dependencies", "classifiers"]
+description = "Engine of OpenMMLab projects"
+requires-python = ">=3.8"
+readme = "README.md"
+license-files = ["LICENSE"]
+license = "Apache-2.0"
+authors = [{ name = 'MMEngine Authors', email = 'openmmlab@gmail.com' }]
+
+[project.urls]
+homepage = "https://github.com/MorphoDev/mmengine"
+repository = "https://github.com/MorphoDev/mmengine"
+
+[build-system]
+requires = ["setuptools>=77.0", "torch", "numpy"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["mmengine"]
+
+[tool.setuptools.dynamic]
+version = { attr = "mmengine.version.__version__" }
+dependencies = { file = ["requirements/runtime-lite.txt"] }

@@ -1,8 +1,8 @@
+import importlib.metadata
 import os
 import re
-from setuptools import find_packages, setup  # type: ignore
 
-from pkg_resources import DistributionNotFound, get_distribution
+from setuptools import find_packages, setup  # type: ignore
 
 
 def readme():
@@ -19,8 +19,8 @@ def choose_requirement(primary, secondary):
     return secondary."""
     try:
         name = re.split(r'[!<>=]', primary)[0]
-        get_distribution(name)
-    except DistributionNotFound:
+        importlib.metadata.distribution(name)
+    except ImportError:
         return secondary
 
     return str(primary)
@@ -29,7 +29,7 @@ def choose_requirement(primary, secondary):
 def get_version():
     with open(version_file) as f:
         exec(compile(f.read(), version_file, 'exec'))
-    return locals()['__version__']
+    return locals().get("__version__", "0.10.7")
 
 
 def parse_requirements(fname='requirements/runtime.txt', with_version=True):
@@ -139,7 +139,6 @@ setup(
     include_package_data=True,
     classifiers=[
         'Development Status :: 4 - Beta',
-        'License :: OSI Approved :: Apache Software License',
         'Operating System :: OS Independent',
         'Programming Language :: Python :: 3',
         'Programming Language :: Python :: 3.7',
@@ -150,8 +149,4 @@ setup(
     ],
     python_requires='>=3.7',
     install_requires=install_requires,
-    extras_require={
-        'all': parse_requirements('requirements.txt'),
-        'tests': parse_requirements('requirements/tests.txt'),
-    },
 )

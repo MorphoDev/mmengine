@@ -1,4 +1,5 @@
 # Copyright (c) OpenMMLab. All rights reserved.
+import importlib.metadata
 import io
 import logging
 import os
@@ -18,8 +19,7 @@ from mmengine.fileio import FileClient, get_file_backend
 from mmengine.fileio import load as load_file
 from mmengine.logging import print_log
 from mmengine.model import BaseTTAModel, is_model_wrapper
-from mmengine.utils import (apply_to, deprecated_function, digit_version,
-                            mkdir_or_exist)
+from mmengine.utils import apply_to, deprecated_function, digit_version, mkdir_or_exist
 from mmengine.utils.dl_utils import load_url
 
 # `MMENGINE_HOME` is the highest priority directory to save checkpoints
@@ -344,7 +344,10 @@ def load_from_local(filename, map_location):
     filename = osp.expanduser(filename)
     if not osp.isfile(filename):
         raise FileNotFoundError(f'{filename} can not be found.')
-    checkpoint = torch.load(filename, map_location=map_location)
+    if tuple(map(int, importlib.metadata.version("torch").split("+")[0].split(".")))[:3] < (2, 6, 0):
+        checkpoint = torch.load(filename, map_location=map_location)
+    else:
+        checkpoint = torch.load(filename, map_location=map_location, weights_only=False)
     return checkpoint
 
 
